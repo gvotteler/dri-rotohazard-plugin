@@ -1,0 +1,60 @@
+[project]
+name = "rotorhazard-plugin-dri"
+version = "0.3.1"
+description = "DRI integration plugin for RotorHazard"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "requests>=2.28",
+]
+
+[dependency-groups]
+dev = [
+  "pre-commit-hooks==6.0.0",
+  "prek==0.6.1",
+  "pytest==8.4.2",
+  "ruff==0.17.6",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+lint.select = ["ALL"]
+lint.ignore = [
+  "ANN401",  # Opinionated warning on disallowing dynamically typed expressions
+  "ARG001",  # Unused function arguments
+  "BLE001",  # Error handling is reported by the plugin UI anyway
+  "C901",    # Synchronization flows are easier to read in one place
+  "COM812",  # Conflicts with the Ruff formatter
+  "CPY001",  # Copyright headers are not required for this repository
+  "FBT001",  # Boolean positional arguments are practical in this codebase
+  "FBT002",  # Boolean default positional arguments are practical in this codebase
+  "D101",    # Docstrings are provided where useful, not on every helper
+  "D102",    # Docstrings are provided where useful, not on every helper
+  "D103",    # Docstrings are provided where useful, not on every helper
+  "D105",    # Magic methods are self-explanatory
+  "D107",    # Constructors are self-explanatory
+  "D203",    # Conflicts with other rules
+  "D213",    # Conflicts with other rules
+  "D417",    # False positives in some occasions
+  "EM101",   # Raw string in exception message
+  "EM102",   # f-string in exception message
+  "G004",    # Allow f-string in logging
+  "PLR0912", # Synchronization flows are easier to read in one place
+  "PLR0913", # Command helpers need several parameters
+  "PLR0915", # Synchronization flows are easier to read in one place
+  "S105",    # The only hardcoded "password" is the UI mask
+  "PLR2004", # Just annoying, not really useful
+  "SLOT000", # Has a bug with enums: https://github.com/astral-sh/ruff/issues/5748
+  "TC001",   # Runtime imports are used for plugin API objects
+  "TC003",   # Runtime imports are used for plugin API objects
+  "TRY003",  # Avoid specifying long messages outside the exception
+]
+
+[tool.ruff.lint.per-file-ignores]
+"custom_plugins/dri/__init__.py" = ["PLC0415"]
+"tests/*" = ["FBT003", "INP001", "S101", "S106", "SLF001"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

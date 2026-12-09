@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Validate and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+
+      - name: 🏗 Set up UV
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "latest"
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: 🏗 Install project dependencies
+        run: uv sync --frozen
+
+      - name: 🔖 Check tag matches manifest version
+        run: |
+          uv run python - <<'PY'
+          import json
+          import os
+
+          with open("custom_plugins/dri/manifest.json", encoding="utf-8") as manifest_file:
+              version = json.load(manifest_file)["version"]
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          if tag != f"v{version}":
+              raise SystemExit(
+                  f"Release tag {tag} does not match manifest version v{version}"
+              )
+          PY
+
+      - name: 🐶 Ruff linter
+        run: uv run ruff check .
+
+      - name: 🐶 Ruff formatter
+        run: uv run ruff format --check .
+
+      - name: ✅ Tests
+        run: uv run pytest
+
+      - name: 🎉 RHFest validation
+        uses: RotorHazard/rhfest-action@v4.0.0
+
+      - name: 📦 Build plugin archive
+        run: ./scripts/build_zip.sh
+
+      - name: 🚀 Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dri.zip \
+            --title "DRI Integration $GITHUB_REF_NAME" \
+            --notes-file CHANGELOG.md
